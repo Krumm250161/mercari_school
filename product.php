@@ -1,11 +1,12 @@
 <?php
+session_start(); // 1. CRITICAL: Add this at the absolute top to read logged-in users!
 include 'config.php';
 
-// 1. Get the ID from the URL (e.g., product.php?id=5)
+// 2. Get the ID from the URL
 if (isset($_GET['id'])) {
-    $product_id = $_GET['id'];
+    $product_id = intval($_GET['id']);
 
-   // Fetch the specific product and join it with the users table to get the seller's name
+    // 3. Fetch the product details and join the users table to find out who the seller is
     $stmt = $conn->prepare("
         SELECT products.*, users.username 
         FROM products 
@@ -16,13 +17,26 @@ if (isset($_GET['id'])) {
     $stmt->execute();
     $result = $stmt->get_result();
     
-    // Check if the product actually exists
     if ($result->num_rows > 0) {
         $product = $result->fetch_assoc();
     } else {
         die("Product not found!");
     }
     $stmt->close();
+
+    // 4. THIS IS YOUR NEW WISHLIST CHECK
+    $is_favorited = false;
+    if (isset($_SESSION['user_id'])) {
+        $user_id = $_SESSION['user_id'];
+        $fav_check = $conn->prepare("SELECT id FROM favorites WHERE user_id = ? AND product_id = ?");
+        $fav_check->bind_param("ii", $user_id, $product_id);
+        $fav_check->execute();
+        if ($fav_check->get_result()->num_rows > 0) {
+            $is_favorited = true;
+        }
+        $fav_check->close();
+    }
+
 } else {
     die("No product specified.");
 }
@@ -44,6 +58,10 @@ if (isset($_GET['id'])) {
         .description { color: #555; line-height: 1.6; }
         .buy-btn { background: #333; color: white; border: none; padding: 12px; font-size: 16px; border-radius: 4px; cursor: pointer; font-weight: bold; text-align: center; text-decoration: none;}
         .buy-btn:hover { background: #ff3366; }
+        
+        /* Wishlist element styling */
+        .wishlist-link { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: bold; font-size: 16px; margin-bottom: 15px; transition: opacity 0.2s; }
+        .wishlist-link:hover { opacity: 0.8; }
     </style>
 </head>
 <body>
@@ -61,7 +79,7 @@ if (isset($_GET['id'])) {
             <div>
                 <h2><?php echo htmlspecialchars($product['title']); ?></h2>
                 <p style="color: #666; font-size: 14px; margin-top: -10px;">
-                 Listed by: <strong><?php echo htmlspecialchars($product['username']); ?></strong>
+                    Listed by: <strong><?php echo htmlspecialchars($product['username']); ?></strong>
                 </p>
                 <p class="price">$<?php echo number_format($product['price'], 2); ?></p>
                 <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
@@ -69,9 +87,16 @@ if (isset($_GET['id'])) {
                 <p class="description"><?php echo nl2br(htmlspecialchars($product['description'])); ?></p>
             </div>
             
-            <a href="#" class="buy-btn" onclick="alert('Thank you for your purchase! (Project simulation)')">Purchase Item</a>
+            <div>
+                <a href="favorite_action.php?product_id=<?php echo $product['id']; ?>" class="wishlist-link" style="color: <?php echo $is_favorited ? '#ff3366' : '#666'; ?>;">
+                    <span><?php echo $is_favorited ? '❤️ Favorited' : '🖤 Add to Wishlist'; ?></span>
+                </a>
+                
+                <a href="#" class="buy-btn" onclick="alert('Thank you for your purchase! (Project simulation)')">Purchase Item</a>
+            </div>
         </div>
     </div>
 
 </body>
+</html>
 </html>
