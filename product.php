@@ -81,7 +81,7 @@ if (isset($_GET['id'])) {
                 <p style="color: #666; font-size: 14px; margin-top: -10px;">
                     Listed by: <strong><?php echo htmlspecialchars($product['username']); ?></strong>
                 </p>
-                <p class="price">$<?php echo number_format($product['price'], 2); ?></p>
+                <p class="price">¥<?php echo number_format($product['price'], 0); ?></p>
                 <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
                 <h3>Description</h3>
                 <p class="description"><?php echo nl2br(htmlspecialchars($product['description'])); ?></p>
@@ -92,7 +92,11 @@ if (isset($_GET['id'])) {
                     <span><?php echo $is_favorited ? '❤️ Favorited' : '🖤 Add to Wishlist'; ?></span>
                 </a>
                 
-                <a href="#" class="buy-btn" onclick="alert('Thank you for your purchase! (Project simulation)')">Purchase Item</a>
+               <?php if (isset($product['status']) && $product['status'] === 'sold'): ?>
+    <a href="#" class="buy-btn" style="background: #999; cursor: not-allowed;" onclick="event.preventDefault(); alert('This item has already been sold!');">Sold Out</a>
+<?php else: ?>
+    <a href="cart_action.php?action=add&id=<?php echo $product['id']; ?>" class="buy-btn">Add to Cart</a>
+<?php endif; ?>
             </div>
         </div>
     </div>

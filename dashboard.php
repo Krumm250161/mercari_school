@@ -83,10 +83,21 @@ $result = $stmt->get_result();
                     echo "        <img src='uploads/" . $row['image_name'] . "' alt='Product Image'>";
                     echo "        <div>";
                     echo "            <p class='listing-title'>" . htmlspecialchars($row['title']) . "</p>";
-                    echo "            <p class='listing-price'>$" . number_format($row['price'], 2) . "</p>";
+                    echo "            <p class='listing-price'>¥" . number_format($row['price'], 0) . "</p>";
                     echo "        </div>";
                     echo "    </div>";
-                    echo "    <a href='dashboard.php?delete_id=" . $row['id'] . "' class='delete-btn' onclick='return confirm(\"Are you sure you want to completely delete this listing from the store?\")'>Delete</a>";
+
+                    // 1. Open a container to hold both buttons side-by-side
+echo "<div style='display: flex; gap: 10px; align-items: center;'>";
+
+// 2. ✏️ THE NEW EDIT BUTTON
+echo "   <a href='edit_product.php?id=" . $row['id'] . "' style='background: #333; color: white; text-decoration: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; font-size: 14px;'>Edit</a>";
+
+// 3. 🗑️ YOUR ORIGINAL WORKING DELETE BUTTON
+echo "   <a href='dashboard.php?delete_id=" . $row['id'] . "' class='delete-btn' onclick='return confirm(\"Are you sure you want to completely delete this listing from the store?\");'>Delete</a>";
+
+// 4. Close the button container
+echo "</div>";
                     echo "</div>";
                 }
             } else {

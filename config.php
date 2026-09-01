@@ -3,7 +3,7 @@
 $host = "localhost";
 $username = "root";
 $password = ""; // Laragon default is empty
-$database = "mercari_db";
+$database = "lockerflip";
 
 // Connect to MySQL
 $conn = new mysqli($host, $username, $password, $database);

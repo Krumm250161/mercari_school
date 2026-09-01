@@ -26,6 +26,7 @@ if (!empty($search)) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+   
     <meta charset="UTF-8">
     <title>LockerFlip Marketplace</title>
     <style>
@@ -53,11 +54,18 @@ if (!empty($search)) {
         
         <div class="search-container">
             <form action="index.php" method="GET">
-                <input type="text" name="search" class="search-box" placeholder="Search for items (e.g., textbook, dragon)..." value="<?php echo htmlspecialchars($search); ?>">
+                <input type="text" name="search" class="search-box" placeholder="Search for items..." value="<?php echo htmlspecialchars($search); ?>">
             </form>
         </div>
 
         <div style="display: flex; align-items: center; gap: 15px;">
+
+        <a href="cart.php" style="text-decoration: none; font-size: 16px; font-weight: bold; color: #333; display: flex; align-items: center; gap: 5px; margin-right: 10px;">
+        🛒 Cart (<span style="color: #ff3366;"><?php echo isset($_SESSION['cart']) ? count($_SESSION['cart']) : 0; ?></span>)
+        </a>
+
+        
+
             <?php if(isset($_SESSION['username'])): ?>
                 <span style="font-weight: bold; color: #555;">Hello, <?php echo htmlspecialchars($_SESSION['username']); ?>!</span>
     
@@ -69,6 +77,12 @@ if (!empty($search)) {
                 <a href="login.php" style="color: #333; font-weight: bold; text-decoration: none; margin-right: 10px;">Log In</a>
                 <a href="register.php" class="sell-btn" style="background-color: #333;">Sign Up</a>
             <?php endif; ?>
+
+            <?php if(isset($_SESSION['username']) && $_SESSION['username'] === 'admin'): ?>
+         <a href="admin.php" style="color: #ff3366; font-weight: bold; text-decoration: none; font-size: 14px;">📊 Admin Panel</a>
+        <?php endif; ?>
+
+
         </div>
     </header>
 
@@ -83,14 +97,27 @@ if (!empty($search)) {
             <?php 
             if ($result && $result->num_rows > 0) {
                 while($row = $result->fetch_assoc()) {
-                    echo "<a href='product.php?id=" . $row['id'] . "' style='text-decoration: none; color: inherit;'>";
-                    echo "<div class='card'>";
-                    echo "<img src='uploads/" . $row['image_name'] . "' alt='Product Image'>";
-                    echo "<h3>" . htmlspecialchars($row['title']) . "</h3>";
-                    echo "<p class='price'>$" . number_format($row['price'], 2) . "</p>";
-                    echo "</div>";
-                    echo "</a>";
-                }
+    $is_sold = ($row['status'] === 'sold');
+    
+    // If sold, we block the click action, otherwise it links to the details page
+    if ($is_sold) {
+        echo "<div class='card' style='position: relative; opacity: 0.75;'>";
+        // 🔴 Sleek absolute-positioned SOLD OUT Ribbon overlay
+        echo "    <div style='position: absolute; top: 10px; left: 10px; background: #ff3333; color: white; font-weight: bold; padding: 4px 10px; border-radius: 4px; font-size: 12px; z-index: 10;'>SOLD OUT</div>";
+    } else {
+        echo "<a href='product.php?id=" . $row['id'] . "' style='text-decoration: none; color: inherit;'>";
+        echo "<div class='card' style='position: relative;'>";
+    }
+    
+    echo "    <img src='uploads/" . $row['image_name'] . "' alt='Product Image'>";
+    echo "    <h3>" . htmlspecialchars($row['title']) . "</h3>";
+    echo "    <p class='price'>¥" . number_format($row['price'], 0) . "</p>";
+    echo "</div>";
+    
+    if (!$is_sold) {
+        echo "</a>";
+    }
+}
             } else {
                 echo "<p>No matching items found. Try searching something else!</p>";
             }
